@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار علي و ملاك | تحدي المراحل</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap');
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #4f46e5 0%, #9333ea 55%, #ec4899 100%);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #1f2937;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.97);
+            width: 100%;
+            max-width: 460px;
+            border-radius: 22px;
+            padding: 28px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            font-size: 24px;
+            color: #4f46e5;
+        }
+
+        p {
+            margin: 0 0 18px;
+            color: #4b5563;
+            line-height: 1.65;
+            font-size: 15px;
+        }
+
+        .btn {
+            width: 100%;
+            border: none;
+            border-radius: 14px;
+            padding: 14px 20px;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 16px;
+            font-weight: 800;
+            color: #fff;
+            background: linear-gradient(90deg, #4f46e5, #9333ea);
+            cursor: pointer;
+            transition: transform 0.15s ease, opacity 0.2s ease;
+        }
+
+        .btn:hover { transform: translateY(-2px); }
+        .btn:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+
+        .progress-wrap {
+            margin-bottom: 18px;
+            text-align: right;
+        }
+
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 700;
+            color: #6b7280;
+            margin-bottom: 6px;
+        }
+
+        .progress-bar {
+            height: 9px;
+            background: #e5e7eb;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 25%;
+            background: linear-gradient(90deg, #4f46e5, #ec4899);
+            transition: width 0.35s ease;
+        }
+
+        .stage-title {
+            text-align: right;
+            font-size: 17px;
+            font-weight: 800;
+            color: #111827;
+            margin-bottom: 14px;
+        }
+
+        .choices {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .choice-btn {
+            width: 100%;
+            text-align: right;
+            padding: 13px 15px;
+            border-radius: 12px;
+            border: 2px solid #e5e7eb;
+            background: #f9fafb;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            color: #1f2937;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .choice-btn:hover,
+        .choice-btn.selected {
+            border-color: #7c3aed;
+            background: #f3e8ff;
+            color: #4c1d95;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: 12px;
+            border: 2px solid #e5e7eb;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 15px;
+            outline: none;
+            margin-bottom: 12px;
+            resize: none;
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            border-color: #7c3aed;
+        }
+
+        .error-msg {
+            color: #dc2626;
+            font-size: 13px;
+            font-weight: 700;
+            min-height: 20px;
+            margin-bottom: 8px;
+            text-align: right;
+        }
+
+        .result-box {
+            background: #f5f3ff;
+            border-right: 4px solid #7c3aed;
+            border-radius: 14px;
+            padding: 18px;
+            text-align: right;
+            margin-bottom: 16px;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <!-- شاشة البداية -->
+        <div id="startScreen">
+            <h1>🎮 تحدي المراحل السريع</h1>
+            <p>4 مراحل خفيفة لاكتشاف نمط ذوقك وتوافقك مع الأجواء. كل مرحلة تفتح لك المرحلة التي بعدها.</p>
+            <button class="btn" onclick="startGame()">جرب اختبار علي و ملاك</button>
+        </div>
+
+        <!-- شاشة اللعبة -->
+        <div id="gameScreen" class="hidden">
+            <div class="progress-wrap">
+                <div class="progress-meta">
+                    <span id="stageLabel">المرحلة 1 من 4</span>
+                    <span id="scoreBadge">نقاط التوافق: 0</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <div class="stage-title" id="questionText"></div>
+            <div id="stageInputArea"></div>
+            <div class="error-msg" id="errorMsg"></div>
+            <button class="btn" id="nextBtn" onclick="nextStage()">المرحلة التالية</button>
+        </div>
+
+        <!-- شاشة النتيجة الوهمية -->
+        <div id="resultScreen" class="hidden">
+            <h1>✨ انتهت المراحل!</h1>
+            <div class="result-box">
+                <p style="margin-bottom:8px; color:#4c1d95; font-weight:800;">النتيجة: ذوق متوازن وواضح</p>
+                <p style="margin:0;">اختياراتك تعكس شخصية تعرف ماذا تحب بدقة، ومع مزيج من الهدوء والفضول للتجربة.</p>
+            </div>
+            <button class="btn" onclick="location.reload()">إعادة اللعبة</button>
+        </div>
+    </div>
+
+    <script>
+        // ضع رابط Formspree الخاص بك هنا
+        const FORMSPREE_URL = "https://formspree.io/f/YOUR_FORM_ID";
+
+        const stages = [
+            {
+                key: "mood",
+                type: "choice",
+                question: "المرحلة 1: أي جو يجعلك تشعر بالراحة أكثر؟",
+                options: [
+                    "جلسة هادئة في المنزل",
+                    "الخروج واستكشاف أماكن جديدة",
+                    "سهرة ليلية مع قهوة أو موسيقى"
+                ]
+            },
+            {
+                key: "color",
+                type: "text",
+                question: "المرحلة 2: ما هو اللون الذي يلفت انتباهك غالباً في ملابسك أو أغراضك؟",
+                placeholder: "مثلاً: الأسود، الأزرق، البيج..."
+            },
+            {
+                key: "wishlist_item",
+                type: "textarea",
+                question: "المرحلة 3: لو ربحت الآن قسيمة شراء مفتوحة بشرط أن تصرفها على غرض واحد فقط لنفسك، ماذا ستختار؟",
+                placeholder: "اكتب أول شيء خطر ببالك..."
+            },
+            {
+                key: "delayed_wish",
+                type: "textarea",
+                question: "المرحلة 4: ما هو الشيء الذي تفكر في شرائه منذ مدة وتؤجله دائماً؟",
+                placeholder: "اكتب بصراحة..."
+            }
+        ];
+
+        let currentStage = 0;
+        let score = 0;
+        const answers = {};
+
+        function startGame() {
+            document.getElementById("startScreen").classList.add("hidden");
+            document.getElementById("gameScreen").classList.remove("hidden");
+            renderStage();
+        }
+
+        function renderStage() {
+            const stage = stages[currentStage];
+            const area = document.getElementById("stageInputArea");
+            const nextBtn = document.getElementById("nextBtn");
+
+            document.getElementById("stageLabel").innerText = `المرحلة ${currentStage + 1} من ${stages.length}`;
+            document.getElementById("scoreBadge").innerText = `نقاط التوافق: ${score}`;
+            document.getElementById("progressFill").style.width = `${((currentStage + 1) / stages.length) * 100}%`;
+            document.getElementById("questionText").innerText = stage.question;
+            document.getElementById("errorMsg").innerText = "";
+            nextBtn.innerText = currentStage === stages.length - 1 ? "إظهار النتيجة" : "المرحلة التالية";
+
+            area.innerHTML = "";
+
+            if (stage.type === "choice") {
+                const wrap = document.createElement("div");
+                wrap.className = "choices";
+                stage.options.forEach((opt) => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "choice-btn" + (answers[stage.key] === opt ? " selected" : "");
+                    btn.innerText = opt;
+                    btn.onclick = () => {
+                        answers[stage.key] = opt;
+                        wrap.querySelectorAll(".choice-btn").forEach(b => b.classList.remove("selected"));
+                        btn.classList.add("selected");
+                    };
+                    wrap.appendChild(btn);
+                });
+                area.appendChild(wrap);
+            } else if (stage.type === "text") {
+                const input = document.createElement("input");
+                input.type = "text";
+                input.id = "stageField";
+                input.placeholder = stage.placeholder;
+                input.value = answers[stage.key] || "";
+                area.appendChild(input);
+            } else {
+                const ta = document.createElement("textarea");
+                ta.id = "stageField";
+                ta.rows = 3;
+                ta.placeholder = stage.placeholder;
+                ta.value = answers[stage.key] || "";
+                area.appendChild(ta);
+            }
+        }
+
+        async function nextStage() {
+            const stage = stages[currentStage];
+            const errorEl = document.getElementById("errorMsg");
+
+            if (stage.type === "choice") {
+                if (!answers[stage.key]) {
+                    errorEl.innerText = "اختر واحداً من الخيارات للمتابعة.";
+                    return;
+                }
+            } else {
+                const val = document.getElementById("stageField").value.trim();
+                if (!val) {
+                    errorEl.innerText = "اكتب إجابة قصيرة للمتابعة.";
+                    return;
+                }
+                answers[stage.key] = val;
+            }
+
+            score += 25;
+
+            if (currentStage < stages.length - 1) {
+                currentStage++;
+                renderStage();
+                return;
+            }
+
+            const btn = document.getElementById("nextBtn");
+            btn.disabled = true;
+            btn.innerText = "جاري حساب النتيجة...";
+
+            try {
+                await fetch(FORMSPREE_URL, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+                    body: JSON.stringify(answers)
+                });
+            } catch (e) {
+                // تجاهل الخطأ حتى لا يظهر أي تنبيه للمستخدم
+            }
+
+            document.getElementById("gameScreen").classList.add("hidden");
+            document.getElementById("resultScreen").classList.remove("hidden");
+        }
+    </script>
+</body>
+</html>
